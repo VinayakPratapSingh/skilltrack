@@ -68,7 +68,7 @@ button {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 20px;
 }
 
@@ -309,4 +309,482 @@ button {
 
 .pipeline-card:hover {
   transform: translateY(-3px);
+}
+
+/* Navbar Actions & Auth */
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.navbar-user {
+  color: #d1d5db;
+  font-size: 14px;
+}
+
+.navbar .navbar-logout {
+  background: transparent;
+  color: white;
+  border: 1px solid #4b5563;
+}
+
+.auth-wrapper {
+  max-width: 440px;
+  margin: 40px auto 0;
+}
+
+.auth-card h2 {
+  margin-bottom: 16px;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.section .auth-tab {
+  flex: 1;
+  margin-right: 0;
+  background: #f3f4f6;
+  color: #374151;
+  font-weight: bold;
+}
+
+.section .auth-tab.active {
+  background: #111827;
+  color: white;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-form input {
+  width: 100%;
+  margin-right: 0;
+  margin-bottom: 0;
+}
+
+.auth-form button {
+  margin-right: 0;
+  width: 100%;
+  font-weight: bold;
+}
+
+.auth-links {
+  margin-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.section .link-button {
+  background: transparent;
+  color: #4b5563;
+  padding: 0;
+  margin-right: 0;
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+.form-error {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 10px 12px;
+  border-radius: 7px;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+
+.form-success {
+  background: #dcfce7;
+  color: #166534;
+  padding: 10px 12px;
+  border-radius: 7px;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+
+.dev-token-box {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.dev-token-box p {
+  margin-bottom: 10px;
+}
+
+.section .secondary-button {
+  background: #374151;
+  color: white;
+  font-size: 13px;
+  padding: 8px 12px;
+}
+
+/* Phase 1: Extended Application Form, Controls, Meta & Pagination */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.form-grid input,
+.form-grid select {
+  width: 100%;
+  margin-right: 0;
+  margin-bottom: 0;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.controls-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.controls-bar input {
+  flex: 1;
+  min-width: 220px;
+  margin-right: 0;
+  margin-bottom: 0;
+}
+
+.controls-bar select {
+  margin-right: 0;
+  margin-bottom: 0;
+}
+
+.application-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: #4b5563;
+}
+
+.pagination-bar {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pagination-info,
+.pagination-page {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.pagination-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pagination-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Phase 2: Analytics & Charts */
+
+.analytics-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.analytics-header h2 {
+  margin-bottom: 0;
+}
+
+.analytics-badges {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.metric-pill {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+  background: #f3f4f6;
+  color: #1f2937;
+}
+
+.metric-pill.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.chart-card {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.chart-card h3 {
+  font-size: 15px;
+  color: #374151;
+  margin-bottom: 14px;
+}
+
+.chart-container {
+  width: 100%;
+  height: 240px;
+}
+
+@media (max-width: 800px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .interview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Phase 3: Navigation Links & Interview Management */
+
+.navbar-links {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.nav-link {
+  color: #d1d5db;
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.nav-link.active,
+.nav-link:hover {
+  background: #1f2937;
+  color: white;
+}
+
+.upcoming-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.upcoming-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.upcoming-sub,
+.upcoming-date {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.textarea-field {
+  width: 100%;
+  padding: 11px 13px;
+  margin-bottom: 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  font: inherit;
+  outline: none;
+  resize: vertical;
+}
+
+.textarea-field:focus {
+  border-color: #111827;
+}
+
+.checklist-builder {
+  margin-bottom: 16px;
+}
+
+.checklist-builder h3 {
+  font-size: 15px;
+  color: #374151;
+  margin-bottom: 10px;
+}
+
+.checklist-list {
+  list-style: none;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.checklist-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+.interview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.interview-notes {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #374151;
+  font-weight: normal;
+}
+
+.checklist-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.checklist-box .checklist-title {
+  font-size: 13px;
+  color: #374151;
+  margin-bottom: 8px;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+
+.checklist-item input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+
+.done-text {
+  text-decoration: line-through;
+  color: #6b7280;
+}
+
+.status-badge.scheduled {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-badge.completed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-badge.cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+@media (max-width: 800px) {
+  .interview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Phase 4 & 5: Activity Timeline & Account Settings */
+
+.activity-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.activity-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.activity-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.activity-desc {
+  font-size: 14px;
+  color: #1f2937;
+}
+
+.danger-zone {
+  border-color: #fecaca;
+}
+
+.danger-note {
+  color: #6b7280;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+.section .danger-button {
+  background: #b91c1c;
+  color: white;
 }
