@@ -7,9 +7,29 @@ export const registerUser = createAsyncThunk(
   "auth/register",
   async ({ name, email, password }, { rejectWithValue }) => {
     try {
-      const data = await authApi.register({ name, email, password });
-      localStorage.setItem("token", data.token);
-      return data;
+      return await authApi.register({ name, email, password });
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
+export const verifyEmail = createAsyncThunk(
+  "auth/verifyEmail",
+  async (token, { rejectWithValue }) => {
+    try {
+      return await authApi.verifyEmail(token);
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
+export const resendVerification = createAsyncThunk(
+  "auth/resendVerification",
+  async (email, { rejectWithValue }) => {
+    try {
+      return await authApi.resendVerification(email);
     } catch (error) {
       return rejectWithValue(error.message);
     }
@@ -24,7 +44,10 @@ export const loginUser = createAsyncThunk(
       localStorage.setItem("token", data.token);
       return data;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue({
+        message: error.message,
+        code: error.code || null
+      });
     }
   }
 );
@@ -79,7 +102,11 @@ export const changePassword = createAsyncThunk(
   "auth/changePassword",
   async (payload, { rejectWithValue }) => {
     try {
-      return await usersApi.changePassword(payload);
+      const data = await usersApi.changePassword(payload);
+      if (data.token) {
+        localStorage.setItem("token", data.token);
+      }
+      return data;
     } catch (error) {
       return rejectWithValue(error.message);
     }
@@ -106,7 +133,9 @@ const initialState = {
   authChecking: Boolean(savedToken),
   error: null,
   resetMessage: null,
-  devResetToken: null
+  authMessage: null,
+  verificationPendingEmail: null,
+  unverifiedEmail: null
 };
 
 const authSlice = createSlice({
@@ -121,29 +150,66 @@ const authSlice = createSlice({
       state.authChecking = false;
       state.error = null;
       state.resetMessage = null;
-      state.devResetToken = null;
+      state.authMessage = null;
+      state.verificationPendingEmail = null;
+      state.unverifiedEmail = null;
     },
     clearAuthMessages: (state) => {
       state.error = null;
       state.resetMessage = null;
-      state.devResetToken = null;
+      state.authMessage = null;
+      state.unverifiedEmail = null;
     }
   },
   extraReducers: (builder) => {
     builder
-      // Register
+      // Register (requires email verification before issuing JWT)
       .addCase(registerUser.pending, (state) => {
         state.loading = true;
         state.error = null;
         state.resetMessage = null;
+        state.authMessage = null;
+        state.unverifiedEmail = null;
       })
       .addCase(registerUser.fulfilled, (state, action) => {
         state.loading = false;
-        state.token = action.payload.token;
-        state.user = action.payload.user;
+        state.token = null;
+        state.user = null;
         state.authChecking = false;
+        state.verificationPendingEmail = action.meta.arg.email;
+        state.authMessage = action.payload.message;
       })
       .addCase(registerUser.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // Verify email
+      .addCase(verifyEmail.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+        state.authMessage = null;
+      })
+      .addCase(verifyEmail.fulfilled, (state, action) => {
+        state.loading = false;
+        state.authMessage = action.payload.message;
+        state.verificationPendingEmail = null;
+        state.unverifiedEmail = null;
+      })
+      .addCase(verifyEmail.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // Resend verification email
+      .addCase(resendVerification.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+        state.authMessage = null;
+      })
+      .addCase(resendVerification.fulfilled, (state, action) => {
+        state.loading = false;
+        state.authMessage = action.payload.message;
+      })
+      .addCase(resendVerification.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })
@@ -152,16 +218,27 @@ const authSlice = createSlice({
         state.loading = true;
         state.error = null;
         state.resetMessage = null;
+        state.authMessage = null;
+        state.unverifiedEmail = null;
       })
       .addCase(loginUser.fulfilled, (state, action) => {
         state.loading = false;
         state.token = action.payload.token;
         state.user = action.payload.user;
         state.authChecking = false;
+        state.verificationPendingEmail = null;
+        state.unverifiedEmail = null;
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload;
+        if (typeof action.payload === "object" && action.payload !== null) {
+          state.error = action.payload.message;
+          if (action.payload.code === "EMAIL_NOT_VERIFIED") {
+            state.unverifiedEmail = action.meta.arg.email;
+          }
+        } else {
+          state.error = action.payload;
+        }
       })
       // Restore session from token
       .addCase(fetchCurrentUser.pending, (state) => {
@@ -181,12 +258,10 @@ const authSlice = createSlice({
         state.loading = true;
         state.error = null;
         state.resetMessage = null;
-        state.devResetToken = null;
       })
       .addCase(forgotPassword.fulfilled, (state, action) => {
         state.loading = false;
         state.resetMessage = action.payload.message;
-        state.devResetToken = action.payload.resetToken || null;
       })
       .addCase(forgotPassword.rejected, (state, action) => {
         state.loading = false;
@@ -201,7 +276,6 @@ const authSlice = createSlice({
       .addCase(resetPassword.fulfilled, (state, action) => {
         state.loading = false;
         state.resetMessage = action.payload.message;
-        state.devResetToken = null;
       })
       .addCase(resetPassword.rejected, (state, action) => {
         state.loading = false;
@@ -225,8 +299,11 @@ const authSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(changePassword.fulfilled, (state) => {
+      .addCase(changePassword.fulfilled, (state, action) => {
         state.loading = false;
+        if (action.payload.token) {
+          state.token = action.payload.token;
+        }
       })
       .addCase(changePassword.rejected, (state, action) => {
         state.loading = false;

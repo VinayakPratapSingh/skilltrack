@@ -433,6 +433,39 @@ button {
   padding: 8px 12px;
 }
 
+.auth-hint {
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+
+.auth-info-box {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  color: #374151;
+}
+
+.auth-info-box p {
+  margin-bottom: 10px;
+  line-height: 1.45;
+}
+
+.section .auth-cta-link {
+  display: inline-block;
+  text-decoration: none;
+  padding: 11px 16px;
+  border-radius: 7px;
+  background: #111827;
+  color: white;
+  font-weight: bold;
+  font-size: 14px;
+}
+
 /* Phase 1: Extended Application Form, Controls, Meta & Pagination */
 
 .form-grid {

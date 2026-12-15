@@ -7,6 +7,7 @@ import ActivityPage from "./pages/ActivityPage";
 import DashboardPage from "./pages/DashboardPage";
 import InterviewsPage from "./pages/InterviewsPage";
 import SettingsPage from "./pages/SettingsPage";
+import VerifyEmailPage from "./pages/VerifyEmailPage";
 import { fetchCurrentUser, logout } from "./redux/authSlice";
 
 function App() {
@@ -117,6 +118,35 @@ function App() {
                 <Navigate to="/" replace />
               ) : (
                 <AuthForm />
+              )
+            }
+          />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
+          <Route
+            path="/reset-password"
+            element={
+              authChecking ? (
+                <section className="section">
+                  <p className="empty-message">Checking session...</p>
+                </section>
+              ) : user ? (
+                <Navigate to="/" replace />
+              ) : (
+                <AuthForm initialMode="reset" />
+              )
+            }
+          />
+          <Route
+            path="/reset-password/:token"
+            element={
+              authChecking ? (
+                <section className="section">
+                  <p className="empty-message">Checking session...</p>
+                </section>
+              ) : user ? (
+                <Navigate to="/" replace />
+              ) : (
+                <AuthForm initialMode="reset" />
               )
             }
           />

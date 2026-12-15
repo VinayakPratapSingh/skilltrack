@@ -6,6 +6,10 @@ import {
   deleteAccount,
   updateProfile
 } from "../redux/authSlice";
+import {
+  PASSWORD_REQUIREMENTS_HINT,
+  validateStrongPassword
+} from "../utils/passwordValidation";
 
 function SettingsPage() {
   const dispatch = useDispatch();
@@ -57,10 +61,18 @@ function SettingsPage() {
 
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
-    if (!currentPassword || newPassword.length < 6) {
+    if (!currentPassword) {
       setPasswordStatus({
         type: "error",
-        text: "Enter your current password and a new password (6+ characters)."
+        text: "Please enter your current password."
+      });
+      return;
+    }
+    const passwordError = validateStrongPassword(newPassword, "New password");
+    if (passwordError) {
+      setPasswordStatus({
+        type: "error",
+        text: passwordError
       });
       return;
     }
@@ -147,6 +159,8 @@ function SettingsPage() {
             />
           </div>
 
+          <p className="auth-hint">{PASSWORD_REQUIREMENTS_HINT}</p>
+
           <button type="submit" disabled={loading}>
             {loading ? "Saving..." : "Save Profile"}
           </button>
@@ -176,7 +190,7 @@ function SettingsPage() {
             />
             <input
               type="password"
-              placeholder="New Password (6+ chars) *"
+              placeholder="New Password (8+ chars, strong) *"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
             />
@@ -187,6 +201,8 @@ function SettingsPage() {
               onChange={(e) => setConfirmPassword(e.target.value)}
             />
           </div>
+
+          <p className="auth-hint">{PASSWORD_REQUIREMENTS_HINT}</p>
 
           <button type="submit" disabled={loading}>
             {loading ? "Updating..." : "Update Password"}

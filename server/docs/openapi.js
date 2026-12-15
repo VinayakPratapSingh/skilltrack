@@ -34,7 +34,7 @@ const openApiSpec = {
     "/auth/register": {
       post: {
         tags: ["Authentication"],
-        summary: "Register a new user account",
+        summary: "Register a new user account and send verification email",
         requestBody: {
           required: true,
           content: {
@@ -45,23 +45,90 @@ const openApiSpec = {
                 properties: {
                   name: { type: "string" },
                   email: { type: "string", format: "email" },
-                  password: { type: "string", minLength: 6 }
+                  password: { type: "string", minLength: 8 }
                 }
               }
             }
           }
         },
         responses: {
-          201: { description: "User registered and JWT returned" },
+          201: { description: "User registered; verification email sent" },
           400: { description: "Validation error" },
-          409: { description: "Email already exists" }
+          409: { description: "Email already exists" },
+          429: { description: "Too many registration attempts" }
+        }
+      }
+    },
+    "/auth/verify-email": {
+      post: {
+        tags: ["Authentication"],
+        summary: "Verify user email address using verification token",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["token"],
+                properties: {
+                  token: { type: "string" }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          200: { description: "Email verified successfully" },
+          400: { description: "Invalid or expired verification token" }
+        }
+      }
+    },
+    "/auth/verify-email/{token}": {
+      get: {
+        tags: ["Authentication"],
+        summary: "Verify user email address using URL token parameter",
+        parameters: [
+          {
+            name: "token",
+            in: "path",
+            required: true,
+            schema: { type: "string" }
+          }
+        ],
+        responses: {
+          200: { description: "Email verified successfully" },
+          400: { description: "Invalid or expired verification token" }
+        }
+      }
+    },
+    "/auth/resend-verification": {
+      post: {
+        tags: ["Authentication"],
+        summary: "Resend email verification link",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["email"],
+                properties: {
+                  email: { type: "string", format: "email" }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          200: { description: "Generic confirmation returned" },
+          429: { description: "Too many verification email requests" }
         }
       }
     },
     "/auth/login": {
       post: {
         tags: ["Authentication"],
-        summary: "Log in with email and password",
+        summary: "Log in with verified email and password",
         requestBody: {
           required: true,
           content: {
@@ -79,7 +146,9 @@ const openApiSpec = {
         },
         responses: {
           200: { description: "Authenticated with JWT" },
-          401: { description: "Invalid credentials" }
+          401: { description: "Invalid credentials" },
+          403: { description: "Email not verified" },
+          429: { description: "Too many login attempts" }
         }
       }
     },
@@ -97,16 +166,17 @@ const openApiSpec = {
     "/auth/forgot-password": {
       post: {
         tags: ["Authentication"],
-        summary: "Generate a password reset token",
+        summary: "Send password reset email if account exists",
         responses: {
-          200: { description: "Reset token generated if account exists" }
+          200: { description: "Generic confirmation returned" },
+          429: { description: "Too many password reset requests" }
         }
       }
     },
     "/auth/reset-password/{token}": {
       post: {
         tags: ["Authentication"],
-        summary: "Reset password using reset token",
+        summary: "Reset password using reset token and invalidate prior JWT sessions",
         parameters: [
           {
             name: "token",

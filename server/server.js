@@ -1,3 +1,4 @@
+
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
@@ -10,21 +11,29 @@ import openApiSpec from "./docs/openapi.js";
 import { errorHandler, notFound } from "./middleware/errorMiddleware.js";
 import activityRoutes from "./routes/activityRoutes.js";
 import applicationRoutes from "./routes/applicationRoutes.js";
-import authRoutes from "./routes/authRoutes.js";
+import { createAuthRoutes } from "./routes/authRoutes.js";
 import interviewRoutes from "./routes/interviewRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 
 const buildAllowedOrigins = () => {
-  const raw = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+  const originList = [
+    process.env.CLIENT_ORIGIN,
+    process.env.CLIENT_URL
+  ]
+    .filter(Boolean)
+    .join(",");
+
+  const raw = originList || "http://localhost:5173";
   return raw
     .split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean);
 };
 
-export const createApp = () => {
+export const createApp = ({
+  enableRateLimit = process.env.NODE_ENV !== "test"
+} = {}) => {
   const app = express();
-  const isTestEnv = process.env.NODE_ENV === "test";
   const allowedOrigins = buildAllowedOrigins();
 
   if (process.env.NODE_ENV === "production") {
@@ -36,7 +45,7 @@ export const createApp = () => {
     cors({
       origin(origin, callback) {
         // Allow server-to-server requests (no Origin) and configured frontend origins
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ""))) {
           return callback(null, true);
         }
         return callback(new Error("Origin not allowed by CORS"));
@@ -45,7 +54,7 @@ export const createApp = () => {
   );
   app.use(express.json({ limit: "100kb" }));
 
-  if (!isTestEnv) {
+  if (enableRateLimit) {
     const apiLimiter = rateLimit({
       windowMs: 15 * 60 * 1000,
       max: 300,
@@ -54,18 +63,7 @@ export const createApp = () => {
       message: { message: "Too many requests, please try again later." }
     });
 
-    const authLimiter = rateLimit({
-      windowMs: 15 * 60 * 1000,
-      max: 30,
-      standardHeaders: true,
-      legacyHeaders: false,
-      message: {
-        message: "Too many authentication attempts, please try again later."
-      }
-    });
-
     app.use("/api", apiLimiter);
-    app.use("/api/auth", authLimiter);
   }
 
   app.get("/api/health", (_req, res) => {
@@ -77,7 +75,7 @@ export const createApp = () => {
   });
   app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
-  app.use("/api/auth", authRoutes);
+  app.use("/api/auth", createAuthRoutes({ enableRateLimit }));
   app.use("/api/applications", applicationRoutes);
   app.use("/api/interviews", interviewRoutes);
   app.use("/api/activities", activityRoutes);

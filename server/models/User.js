@@ -22,8 +22,24 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: [true, "Password is required"],
-      minlength: [6, "Password must be at least 6 characters"],
+      minlength: [8, "Password must be at least 8 characters"],
       select: false
+    },
+    isEmailVerified: {
+      type: Boolean,
+      default: false
+    },
+    emailVerificationToken: {
+      type: String,
+      select: false
+    },
+    emailVerificationExpire: {
+      type: Date,
+      select: false
+    },
+    tokenVersion: {
+      type: Number,
+      default: 0
     },
     targetRole: {
       type: String,
@@ -54,13 +70,26 @@ const userSchema = new mongoose.Schema(
         delete ret._id;
         delete ret.__v;
         delete ret.password;
+        delete ret.emailVerificationToken;
+        delete ret.emailVerificationExpire;
         delete ret.resetPasswordToken;
         delete ret.resetPasswordExpire;
+        delete ret.tokenVersion;
         return ret;
       }
     }
   }
 );
+
+const generateTimedToken = (expiresInMinutes = 15) => {
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  const hashedToken = crypto
+    .createHash("sha256")
+    .update(rawToken)
+    .digest("hex");
+  const expiresAt = new Date(Date.now() + expiresInMinutes * 60 * 1000);
+  return { rawToken, hashedToken, expiresAt };
+};
 
 // Hash password automatically before saving when it is new or modified
 userSchema.pre("save", async function () {
@@ -78,16 +107,24 @@ userSchema.methods.comparePassword = function (candidatePassword) {
 };
 
 /**
+ * Generates a raw email verification token, stores its SHA-256 hash and
+ * 15-minute expiry, and returns the raw token for delivery to the user.
+ */
+userSchema.methods.createEmailVerificationToken = function () {
+  const { rawToken, hashedToken, expiresAt } = generateTimedToken(15);
+  this.emailVerificationToken = hashedToken;
+  this.emailVerificationExpire = expiresAt;
+  return rawToken;
+};
+
+/**
  * Generates a raw reset token, stores its SHA-256 hash and 15-minute expiry,
  * and returns the raw token for delivery to the user.
  */
 userSchema.methods.createPasswordResetToken = function () {
-  const rawToken = crypto.randomBytes(32).toString("hex");
-  this.resetPasswordToken = crypto
-    .createHash("sha256")
-    .update(rawToken)
-    .digest("hex");
-  this.resetPasswordExpire = new Date(Date.now() + 15 * 60 * 1000);
+  const { rawToken, hashedToken, expiresAt } = generateTimedToken(15);
+  this.resetPasswordToken = hashedToken;
+  this.resetPasswordExpire = expiresAt;
   return rawToken;
 };
 

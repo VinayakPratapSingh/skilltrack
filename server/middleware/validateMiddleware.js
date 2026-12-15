@@ -26,6 +26,21 @@ export const mongoIdRule = [
   param("id").isMongoId().withMessage("Invalid ID format")
 ];
 
+const strongPasswordRule = (fieldName = "password", label = "Password") =>
+  body(fieldName)
+    .isString()
+    .withMessage(`${label} is required`)
+    .isLength({ min: 8, max: 128 })
+    .withMessage(`${label} must be between 8 and 128 characters`)
+    .matches(/[a-z]/)
+    .withMessage(`${label} must include at least one lowercase letter`)
+    .matches(/[A-Z]/)
+    .withMessage(`${label} must include at least one uppercase letter`)
+    .matches(/[0-9]/)
+    .withMessage(`${label} must include at least one number`)
+    .matches(/[^A-Za-z0-9]/)
+    .withMessage(`${label} must include at least one special character`);
+
 export const registerRules = [
   body("name")
     .trim()
@@ -35,9 +50,7 @@ export const registerRules = [
     .trim()
     .isEmail()
     .withMessage("Please provide a valid email address"),
-  body("password")
-    .isLength({ min: 6 })
-    .withMessage("Password must be at least 6 characters")
+  strongPasswordRule("password", "Password")
 ];
 
 export const loginRules = [
@@ -46,6 +59,21 @@ export const loginRules = [
     .isEmail()
     .withMessage("Please provide a valid email address"),
   body("password").notEmpty().withMessage("Password is required")
+];
+
+export const resendVerificationRules = [
+  body("email")
+    .trim()
+    .isEmail()
+    .withMessage("Please provide a valid email address")
+];
+
+export const verifyEmailParamRules = [
+  param("token").trim().notEmpty().withMessage("Verification token is required")
+];
+
+export const verifyEmailBodyRules = [
+  body("token").trim().notEmpty().withMessage("Verification token is required")
 ];
 
 export const forgotPasswordRules = [
@@ -57,9 +85,7 @@ export const forgotPasswordRules = [
 
 export const resetPasswordRules = [
   param("token").trim().notEmpty().withMessage("Reset token is required"),
-  body("password")
-    .isLength({ min: 6 })
-    .withMessage("Password must be at least 6 characters")
+  strongPasswordRule("password", "Password")
 ];
 
 export const applicationCreateRules = [
@@ -214,9 +240,7 @@ export const passwordChangeRules = [
   body("currentPassword")
     .notEmpty()
     .withMessage("Current password is required"),
-  body("newPassword")
-    .isLength({ min: 6 })
-    .withMessage("New password must be at least 6 characters")
+  strongPasswordRule("newPassword", "New password")
 ];
 
 export const deleteAccountRules = [
