@@ -23,7 +23,12 @@ async function request(path, options = {}) {
     : null;
 
   if (!response.ok) {
-    throw new Error(data?.message || `Request failed (${response.status})`);
+    const error = new Error(
+      data?.message || `Request failed (${response.status})`
+    );
+    error.status = response.status;
+    error.code = data?.code || null;
+    throw error;
   }
 
   return data;
@@ -34,6 +39,16 @@ export const authApi = {
     request("/auth/register", {
       method: "POST",
       body: JSON.stringify(payload)
+    }),
+  verifyEmail: (token) =>
+    request("/auth/verify-email", {
+      method: "POST",
+      body: JSON.stringify({ token })
+    }),
+  resendVerification: (email) =>
+    request("/auth/resend-verification", {
+      method: "POST",
+      body: JSON.stringify({ email })
     }),
   login: (payload) =>
     request("/auth/login", {

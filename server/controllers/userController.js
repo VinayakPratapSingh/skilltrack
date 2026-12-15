@@ -2,6 +2,7 @@ import Activity from "../models/Activity.js";
 import Application from "../models/Application.js";
 import Interview from "../models/Interview.js";
 import User from "../models/User.js";
+import { signToken } from "../utils/jwt.js";
 
 /**
  * PUT /api/users/profile
@@ -58,21 +59,17 @@ export const changePassword = async (req, res, next) => {
         .json({ message: "Current password and new password are required" });
     }
 
-    if (newPassword.length < 6) {
-      return res
-        .status(400)
-        .json({ message: "New password must be at least 6 characters" });
-    }
-
     const user = await User.findById(req.userId).select("+password");
     if (!user || !(await user.comparePassword(currentPassword))) {
       return res.status(401).json({ message: "Current password is incorrect" });
     }
 
     user.password = newPassword;
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1;
     await user.save();
 
-    res.status(200).json({ message: "Password changed successfully" });
+    const token = signToken(user);
+    res.status(200).json({ message: "Password changed successfully", token });
   } catch (error) {
     next(error);
   }
